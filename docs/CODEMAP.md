@@ -64,7 +64,8 @@ Where each system lives. Names only, no line numbers (they drift). To jump to a 
 | Face-to-face trade | — | `A.offerTrade`, `A.acceptTrade`, `A.declineTrade` | `judge`, `answerTrades`, `offerToPeople` | trade window `tw*`, `tradeHtml` |
 | Trade board | — | `A.postOffer`, `A.takeOffer`, `A.cancelOffer` | `postOffers`, `useBoard` | `vBoard` |
 | Auction house | `C.AUCTION_TAX` | `A.list`, `A.unlist`, `A.buy` | `listAtAuction`, `buyAtAuction` | `auctionHtml` |
-| Millbrook outpost, errand | `C.OUTPOST`, `C.ERRAND` | `A.outpostBuy`, `A.outpostSell`, `E.outpostPrice`, `E.errand` | `tradeRun` | `outpostHtml`, `errandHtml` |
+| Trading outpost, errand, naming | `C.OUTPOST`, `C.ERRAND`, `C.TRADE_QUEST_LVL` | `A.outpostBuy`, `A.outpostSell`, `A.nameOutpost`, `E.outpostPrice`, `E.outpostName`, `E.errand` | `tradeRun` | `outpostHtml`, `errandHtml`, outpost naming in `openHexCard` |
+| Trading skill XP | `C.TRADE_XP` | `tradeXp`, `tradeXpBoth`, `tradeWorth` (in `A.acceptTrade`, `A.buy`, `A.takeOffer`, `A.outpostBuy`/`Sell`) | — | — |
 | Coins, licences | `C.LICENCE_*`, `C.START_COINS` | `A.buyLicence`, `E.coins`, `E.licenceCost` | — | Council |
 | Council, Mayor, laws | `C.LAWS`, `C.COUNCIL_ERA` | `A.propose`, `A.vote`, `A.voteMayor`, `A.campaign`, `E.mayorScore`, `E.tally` | `vote` | `vCouncil` |
 | Theft, trials | `C.THEFT_*`, `C.PUNISHMENTS` | `A.steal`, `A.accuse`, `A.defend`, `A.trialVote` | — | `trialsHtml` |
