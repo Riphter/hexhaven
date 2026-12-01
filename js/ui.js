@@ -571,16 +571,17 @@
   function goalHtml(s, p) {
     const q = p.starter_q;
     const ready = [...(q ? [q] : []), ...p.quests].filter((x) => E.questProgress(s, p, x) >= x.n);
-    if (!ready.length && !q) return errandHtml(s, p) + guideHtml(s, p);
-    if (ready.length) return `<div class="goal ready"><small>Ready</small><b>${esc(E.questText(ready[0]))}</b><span>Hand it in on the Village tab, under Quests.${E.inVillage(p) ? '' : ' Travel back to the village first.'}</span></div>`;
-    if (!q) return '';
+    const errand = errandHtml(s, p); // shown alongside everything else: it should not wait behind starter quests
+    if (!ready.length && !q) return errand + guideHtml(s, p);
+    if (ready.length) return errand + `<div class="goal ready"><small>Ready</small><b>${esc(E.questText(ready[0]))}</b><span>Hand it in on the Village tab, under Quests.${E.inVillage(p) ? '' : ' Travel back to the village first.'}</span></div>`;
+    if (!q) return errand;
     let hint = '';
     if (q.type === 'deliver' && q.item === 'wood' && !E.hasTool(p, 'woodcutting')) hint = 'You need an axe. Buy one at the market (Village › Trade), or craft a crude one (Character › Crafting) from 1 wood and 2 stone.';
     else if (q.type === 'deliver' && q.item === 'wood') hint = 'Forest hexes have groves. Walk to one and press Gather.';
     else if (q.type === 'explore') hint = 'Walk to hexes you have not seen. Click a hex on the map, then Travel.';
     else if (q.type === 'deliver' && q.item === '@food') hint = 'Bread counts. You can also cook meat or fish if you know how.';
     else if (q.type === 'work') hint = 'Start or join a project on the Village tab, under Build.';
-    return `<div class="goal"><small>Your task · ${E.questProgress(s, p, q)}/${q.n}</small><b>${esc(E.questText(q))}</b>${hint ? `<span>${hint}</span>` : ''}</div>`;
+    return errand + `<div class="goal"><small>Your task · ${E.questProgress(s, p, q)}/${q.n}</small><b>${esc(E.questText(q))}</b>${hint ? `<span>${hint}</span>` : ''}</div>`;
   }
 
   // ----- Location -----
