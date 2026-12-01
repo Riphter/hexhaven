@@ -28,7 +28,7 @@ until a Town builds its bank. Must work well on phones.
   Lairs refill; ruins looted once. Ambushes beyond the safe lands; winter beasts can ambush anywhere.
 - Camps (hunter tents) claim a hex: +1 gather, +10% XP, stash, safe winter sleep.
 - Town map shows only what players shared (Scouting XP + renown); hexes can be secret. Places can be named.
-- Millbrook (`C.OUTPOST`): a trading village 8 hexes out (see Economy).
+- Millbrook (`C.OUTPOST`): a trading village 10 hexes out (see Economy).
 
 ## Characters
 - 10 classes (`C.CLASSES`): kit, two class skills starting at 5 with +25% XP, a perk, a profession.

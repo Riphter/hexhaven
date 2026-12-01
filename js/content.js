@@ -837,7 +837,7 @@
     { id: 'paved', name: 'Paved road', work: 12, cut: 9, era: 3, ap: 3, mat: 'paving_stone', ambush: 0, color: '#d8cfb8' }];
   // ---------- Millbrook: a small trading village far out in the wilds ----------
   // sells: [stock, price × worth] · wants: what it pays well for (× worth) · everything else counts at `other`
-  C.OUTPOST = { name: 'Millbrook', dist: 8, merchantOff: 0.25, other: 0.6, restock: 0.3, ambushCarry: 1.3,
+  C.OUTPOST = { name: 'Millbrook', dist: 10, merchantOff: 0.25, other: 0.6, restock: 0.3, ambushCarry: 1.3,
     sells: { iron_bar: [6, 0.9], copper_bar: [8, 0.9], salt: [15, 0.7], honeycomb: [6, 0.9], linen: [8, 0.9], spider_silk: [4, 1], gold_ore: [3, 1], wool: [10, 0.8], paving_stone: [10, 0.9] },
     wants: { leather: 1.3, wolf_pelt: 1.4, fur_cloak: 1.4, wool_cloak: 1.3, plank: 1.25, meat_pie: 1.35, fish_oil: 1.3, bread: 1.2, firewood: 1.2, salted_fish: 1.35, salted_meat: 1.35, honey_cake: 1.3 } };
   C.ERRAND = { findRenown: 1, findReward: { bread: 4 }, shareRenown: 1, shareReward: { travel_ration: 2 } };
