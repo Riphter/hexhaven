@@ -2589,6 +2589,8 @@
     }
     if (!state.village.buildings.market) state.village.buildings.market = 1;
     for (const p of Object.values(state.players)) { p.recipes = { ...E.starterRecipes(p.cls), ...(p.recipes || {}) }; delete p.skills.bartering; if (p.recipes) for (const r of ['ration_fish', 'ration_meat', 'ration_batch', 'cooked_fish']) delete p.recipes[r]; }
+    // older saves made before the trading skill existed: merchants start knowing the outpost's rough whereabouts too
+    for (const p of Object.values(state.players)) if (p.cls === 'merchant' && E.lvl(p, 'trading') < C.TRADE_QUEST_LVL) p.skills.trading = C.xpForLevel(C.TRADE_QUEST_LVL);
     return state;
   };
 
