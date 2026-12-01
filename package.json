@@ -1,0 +1,11 @@
+{
+  "name": "hexhaven",
+  "private": true,
+  "description": "Hexhaven: a turn-based village game in the browser",
+  "scripts": {
+    "check": "for f in js/*.js dev/*.js; do node --check \"$f\" || exit 1; done",
+    "test": "npm run check && node dev/smoke.js",
+    "sim": "node dev/sim.js",
+    "where": "node dev/where.js"
+  }
+}

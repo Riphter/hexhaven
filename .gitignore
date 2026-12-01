@@ -1,0 +1,7 @@
+# test output (screenshots, test saves)
+dev/out/
+*.png
+!art/**/*.png
+save*.json
+node_modules/
+.DS_Store
