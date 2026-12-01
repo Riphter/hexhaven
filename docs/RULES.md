@@ -29,7 +29,8 @@ until a Town builds its bank. Must work well on phones.
 - Camps (hunter tents) claim a hex: +1 gather, +10% XP, stash, safe winter sleep.
 - Town map shows only what players shared (Scouting XP + renown); hexes can be secret. Places can be named.
 - The trading outpost (`C.OUTPOST`): a trading village 10 hexes out (see Economy). Shown as "Trading Outpost"
-  until whoever first shares it on the town map names it, like a named place.
+  until whoever first shares it on the town map names it, like a named place. Its hex is always cleared to
+  plains with no other points of interest, so its icon and name never clash with forest/hill/etc symbols.
 
 ## Characters
 - 10 classes (`C.CLASSES`): kit, two class skills starting at 5 with +25% XP, a perk, a profession.

@@ -319,8 +319,10 @@
       if (t.piles.length) pm += `<rect x="${SIZE * 0.42}" y="${-SIZE * 0.2}" width="7" height="7" fill="#7b4f2a" stroke="#000" stroke-width=".6"/>`;
       const co = E.campOwner(s, k);
       if (co && (co.id === me || (!town && vis.has(k)))) pm += `<path d="M${-SIZE * 0.66} 5 l6.5 -11 l6.5 11 z" fill="${co.color}" stroke="${co.id === me ? '#fff' : '#000'}" stroke-width="${co.id === me ? 1.4 : .7}"><title>${co.id === me ? 'Your camp' : esc(co.name) + "'s camp"}</title></path>`;
-      const road = t.outpost ? `<circle r="${SIZE * 0.5}" fill="rgba(255,248,230,.85)" stroke="#b07a22" stroke-width="2"/><text y="6" text-anchor="middle" font-size="18">🏪</text><title>${esc(E.outpostName(s))}, a trading village</title>` : '';
-      tiles += `<g data-k="${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">${fill}${img}${dark}${road}<use href="#sym-${t.t}${winter && art.ice ? '-ice' : ''}" x="-11" y="-13" width="22" height="22"/>${secret}${pm}</g>`;
+      // the outpost hex is cleared of its terrain symbol so its icon and name don't glitch into the trees/hills/etc.
+      const road = t.outpost ? `<circle cy="-4" r="${SIZE * 0.4}" fill="rgba(255,248,230,.9)" stroke="#b07a22" stroke-width="2"/><text y="1" text-anchor="middle" font-size="16">🏪</text><text y="19" text-anchor="middle" font-size="7" font-weight="700" fill="#3c2a12" stroke="#fdf6e3" stroke-width="2.2" paint-order="stroke" style="stroke-linejoin:round" textLength="30" lengthAdjust="spacingAndGlyphs">${esc(E.outpostName(s))}</text><title>${esc(E.outpostName(s))}, a trading village</title>` : '';
+      const sym = t.outpost ? '' : `<use href="#sym-${t.t}${winter && art.ice ? '-ice' : ''}" x="-11" y="-13" width="22" height="22"/>`;
+      tiles += `<g data-k="${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">${fill}${img}${dark}${road}${sym}${secret}${pm}</g>`;
     }
     const questMark = !town && s.outpost && !known.has(s.outpost) && E.errand(s, p) !== null;
     if (questMark) fog.add(s.outpost);
