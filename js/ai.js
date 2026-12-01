@@ -594,9 +594,9 @@
       toBag(ctx, k, (p.inv[k] || 0) + Math.min(spare, p.storage[k] || 0)); ctx.act({ type: 'tendSick', item: k, n: Math.min(spare, p.inv[k] || 0) });
     }
   }
-  // merchants: a trading run to the far village now and then, when there is time for the round trip
+  // experienced traders: a trading run to the far outpost now and then, when there is time for the round trip
   function tradeRun(state, ctx, rng) {
-    const p = ctx.p, k = state.outpost; if (!E.isMerchant(p) || !k || !p.known[k] || rng() > 0.4) return;
+    const p = ctx.p, k = state.outpost; if (!k || E.lvl(p, 'trading') < C.TRADE_QUEST_LVL || rng() > 0.4) return;
     // with a travel ration it may sleep out on the way and come home next season
     const ration = toBag(ctx, 'travel_ration', 1);
     const path = E.path(state, p, k);

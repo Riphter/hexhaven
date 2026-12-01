@@ -49,7 +49,7 @@
   // ---------- icons: a small picture for every item, skill, place and person, so lists read at a glance ----------
   const IEMO = { coin: '🪙', wood: '🪵', stone: '🪨', copper_ore: '🟠', coal: '⚫', iron_ore: '🔘', gold_ore: '🟡', fish: '🐟', raw_meat: '🥩', boar_meat: '🍖', hide: '🟫', firewood: '🔥', herbs: '🌿', yarrow: '🌼', chamomile: '🌼', willow_bark: '🌳', nettle: '🌿', marsh_mallow: '🌸', wintergreen: '🍃', mushrooms: '🍄', mushroom_soup: '🍲', tincture_willow: '🧪', tincture_chamomile: '🧪', nettle_tonic: '🧉', honey_roast: '🍯', honeycomb: '🍯', spider_venom: '🕷️', truffle: '🍄', mallow_syrup: '🧴', berries: '🫐', flax: '🌾', linen: '🧵', bandage: '🩹', linen_sack: '🎒', travel_cloak: '🧥', plank: '🪵', charcoal: '⬛', nails: '📌', feather: '🪶', fletched_arrow: '🎯', meat_pie: '🥧', honey_cake: '🍰', wolf_pelt: '🐺', bear_pelt: '🐻', spider_silk: '🕸️', scrap_iron: '🔩', troll_fat: '🫙', fur_cloak: '🧥', fish_oil: '🫗', fried_fish: '🍤', fish_pie: '🥧', fever_draught: '🧪', warming_balm: '🧴', wheat: '🌾', cooked_fish: '🐟', cooked_meat: '🍗', bread: '🍞', travel_ration: '🥪', stew: '🍲', poultice: '🌱', salve: '🧴', copper_bar: '🟧', iron_bar: '⚙️', leather: '🟫', small_skin: '🐇', tent: '⛺', crude_axe: '🪓', crude_pick: '⛏️', fishing_rod: '🎣', fine_rod: '🎣', crude_bow: '🏹', hunting_bow: '🏹', crude_arrow: '🎯', cooking_kit: '🍳', lockpicks: '🗝️', grinding_stone: '🥌', repair_kit: '🧰', locked_box: '🔒', copper_axe: '🪓', copper_pick: '⛏️', iron_axe: '🪓', iron_pick: '⛏️', club: '🏏', copper_sword: '🗡️', iron_sword: '⚔️', leather_armor: '🦺', copper_armor: '🛡️', iron_armor: '🛡️', lucky_charm: '🍀', old_amulet: '📿', wolf_fang: '🦷' };
   const iemo = (k) => { const I = C.ITEMS[k]; if (!I) return '•'; if (I.scroll) return '📜'; if (I.broken && IEMO[I.broken]) return IEMO[I.broken]; return IEMO[k] || (I.food ? '🍽️' : I.slot ? '🛡️' : I.tool ? '🛠️' : '📦'); };
-  const SKEMO = { woodcutting: '🪓', mining: '⛏️', fishing: '🎣', hunting: '🏹', farming: '🌾', herbalism: '🌿', cooking: '🍳', smithing: '⚒️', crafting: '🪚', construction: '🧱', tailoring: '🧵', attack: '⚔️', strength: '💪', defence: '🛡️', health: '❤️', scouting: '🧭', healing: '⚕️' };
+  const SKEMO = { woodcutting: '🪓', mining: '⛏️', fishing: '🎣', hunting: '🏹', farming: '🌾', herbalism: '🌿', cooking: '🍳', smithing: '⚒️', crafting: '🪚', construction: '🧱', tailoring: '🧵', attack: '⚔️', strength: '💪', defence: '🛡️', health: '❤️', scouting: '🧭', healing: '⚕️', trading: '🤝' };
   const PEMO = { grove: '🌲', old_wood: '🌳', rocks: '🪨', copper: '🟠', coal: '⚫', iron: '🔘', gold: '🟡', fishing: '🎣', rabbits: '🐇', deer: '🦌', herbs: '🌿', berries: '🫐', wild_wheat: '🌾', mushrooms: '🍄', flax: '🌾', ruins: '🏚️', cache: '📦', wreck: '⚓' };
   const MEMO = { wolf: '🐺', boar: '🐗', bandit: '🗡️', spider: '🕷️', orc: '👹', troll: '🧌', bear: '🐻', wraith: '👻', wyvern: '🐉' };
   const TEMO = { village: '🏘️', plains: '🌾', forest: '🌲', hills: '⛰️', mountains: '🏔️', swamp: '🐸', river: '🏞️', lake: '💧', sea: '🌊' };
@@ -319,10 +319,16 @@
       if (t.piles.length) pm += `<rect x="${SIZE * 0.42}" y="${-SIZE * 0.2}" width="7" height="7" fill="#7b4f2a" stroke="#000" stroke-width=".6"/>`;
       const co = E.campOwner(s, k);
       if (co && (co.id === me || (!town && vis.has(k)))) pm += `<path d="M${-SIZE * 0.66} 5 l6.5 -11 l6.5 11 z" fill="${co.color}" stroke="${co.id === me ? '#fff' : '#000'}" stroke-width="${co.id === me ? 1.4 : .7}"><title>${co.id === me ? 'Your camp' : esc(co.name) + "'s camp"}</title></path>`;
-      const road = t.outpost ? `<circle r="${SIZE * 0.5}" fill="rgba(255,248,230,.85)" stroke="#b07a22" stroke-width="2"/><text y="6" text-anchor="middle" font-size="18">🏪</text><title>${C.OUTPOST.name}, a trading village</title>` : '';
+      const road = t.outpost ? `<circle r="${SIZE * 0.5}" fill="rgba(255,248,230,.85)" stroke="#b07a22" stroke-width="2"/><text y="6" text-anchor="middle" font-size="18">🏪</text><title>${esc(E.outpostName(s))}, a trading village</title>` : '';
       tiles += `<g data-k="${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">${fill}${img}${dark}${road}<use href="#sym-${t.t}${winter && art.ice ? '-ice' : ''}" x="-11" y="-13" width="22" height="22"/>${secret}${pm}</g>`;
     }
-    for (const k of fog) { const [a, b] = E.unkey(k); const [x, y] = px(a, b); tiles += `<g data-k="${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><polygon class="fog" points="${HEX}"/></g>`; }
+    const questMark = !town && s.outpost && !known.has(s.outpost) && E.errand(s, p) !== null;
+    if (questMark) fog.add(s.outpost);
+    for (const k of fog) {
+      const [a, b] = E.unkey(k); const [x, y] = px(a, b);
+      const mark = questMark && k === s.outpost ? `<text y="8" text-anchor="middle" font-size="22" font-weight="bold" fill="#6e6e6e" stroke="#fff" stroke-width="2.5" paint-order="stroke" style="stroke-linejoin:round">?</text><title>Somewhere out here, by your reckoning. Trading got you this far.</title>` : '';
+      tiles += `<g data-k="${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><polygon class="fog" points="${HEX}"/>${mark}</g>`;
+    }
     // roads: a line from each road hex toward its road neighbours (and the villages), coloured by tier
     {
       let rd = '';
@@ -472,7 +478,15 @@
       else if (!b && mapMode !== 'town') place = `<p class="placeline mute">Unnamed ${kind}, ${size} known hex${size > 1 ? 'es' : ''}. Be the first to name it.</p>` + form('Name it');
       else if (b) place = `<p class="placeline mute">Someone has named this ${kind}, but it is not on the town map yet.</p>`;
     }
+    let outpostBlk = '';
+    if (t.outpost) {
+      const nm = E.outpostName(s), by = s.outpostNamed && s.players[s.outpostNamed.by];
+      const canName = s.town.known[sel] && s.town.by[sel] === me;
+      const form = `<div class="placeform"><input id="oname" maxlength="24" placeholder="Name this outpost" value="${s.outpostNamed && s.outpostNamed.by === me ? esc(nm) : ''}"><button class="small" id="onamebtn" data-k="${sel}">${s.outpostNamed ? 'Rename' : 'Name it'}</button></div>`;
+      outpostBlk = `<p class="placeline"><b>${esc(nm)}</b> · trading outpost${by ? ` · named by <b style="color:${by.color}">${esc(by.name)}</b>` : ''}</p>` + (canName ? form : !s.town.known[sel] ? '<p class="placeline mute">Share it on the town map to name it.</p>' : s.outpostNamed ? '' : '<p class="placeline mute">Only whoever first shared this on the town map can name it.</p>');
+    }
     card.innerHTML = `<b>${C.TERRAIN[t.t].name}</b> <span class="tag">${C.TIER_NAMES[t.tier]}</span> <span class="tag">${sel}</span>${!s.town.known[sel] ? ' <span class="tag">not on town map</span>' : ''}
+      ${outpostBlk}
       ${place}
       ${(() => { const co = E.campOwner(s, sel); return co && (co.id === me || visibleTo(s, p).has(sel)) ? `<p><b style="color:${co.color}">${co.id === me ? 'Your camp' : esc(co.name) + "'s camp"}</b></p>` : ''; })()}
       ${protCardHtml(s, p, sel, t)}
@@ -572,7 +586,7 @@
   // ----- Location -----
   function hereHtml() {
     const s = st(), p = P(), t = s.tiles[p.pos], S = E.seasonDef(s);
-    let h = `<div class="head"><span class="hico" aria-hidden="true">${TEMO[t.t] || '⬡'}</span><h2>${C.TERRAIN[t.t].name}</h2><span class="tag">${C.TIER_NAMES[t.tier]}</span>${p.pos !== '0,0' && E.isProtected(s, p.pos) ? '<span class="tag good" title="The village keeps this hex safe: no ambushes">🛡️ protected</span>' : ''}${t.road ? `<span class="tag">🛤️ ${C.ROADS[t.road].name.toLowerCase()}</span>` : ''}${t.outpost ? `<span class="tag good">🏪 ${C.OUTPOST.name}</span>` : ''}<span class="tag">${p.pos}</span>${!E.inVillage(p) && !s.town.known[p.pos] ? '<span class="tag">not on town map</span>' : ''}${(p.secret || {})[p.pos] ? '<span class="tag">secret</span>' : ''}</div>`;
+    let h = `<div class="head"><span class="hico" aria-hidden="true">${TEMO[t.t] || '⬡'}</span><h2>${C.TERRAIN[t.t].name}</h2><span class="tag">${C.TIER_NAMES[t.tier]}</span>${p.pos !== '0,0' && E.isProtected(s, p.pos) ? '<span class="tag good" title="The village keeps this hex safe: no ambushes">🛡️ protected</span>' : ''}${t.road ? `<span class="tag">🛤️ ${C.ROADS[t.road].name.toLowerCase()}</span>` : ''}${t.outpost ? `<span class="tag good">🏪 ${esc(E.outpostName(s))}</span>` : ''}<span class="tag">${p.pos}</span>${!E.inVillage(p) && !s.town.known[p.pos] ? '<span class="tag">not on town map</span>' : ''}${(p.secret || {})[p.pos] ? '<span class="tag">secret</span>' : ''}</div>`;
     h += goalHtml(s, p);
     {
       const max = E.maxHp(p), w = E.weight(p.inv), cap = E.carryCap(p), home = E.inVillage(p), rations = p.inv.travel_ration || 0, meals = E.mealOptions(p).length;
@@ -677,7 +691,7 @@
   function protCardHtml(s, p, k, t) {
     if (k === '0,0') return '';
     const P = E.protectInfo(s), on = P.set.has(k), [q, r] = E.unkey(k), d = E.hexDist(0, 0, q, r), v = s.village;
-    let h = `<p class="protline-card">${on ? '🛡️ <b>Protected</b>: no ambushes, lairs kept thin.' : P.border.has(k) ? '⚔️ <b>Frontier</b>: lairs here pay a bigger bounty.' : '<span class="mute">Not protected.</span>'}${t.road ? ' 🛤️ ' + C.ROADS[t.road].name + '.' : ''}${t.roadWork ? ` 🛤️ Road work ${t.roadWork}.` : ''}</p>${t.outpost ? `<p>🏪 <b>${C.OUTPOST.name}</b>, a trading village. ${E.isMerchant(p) ? 'Merchants buy a quarter cheaper here.' : 'Merchants buy cheaper here.'}</p>` : ''}`;
+    let h = `<p class="protline-card">${on ? '🛡️ <b>Protected</b>: no ambushes, lairs kept thin.' : P.border.has(k) ? '⚔️ <b>Frontier</b>: lairs here pay a bigger bounty.' : '<span class="mute">Not protected.</span>'}${t.road ? ' 🛤️ ' + C.ROADS[t.road].name + '.' : ''}${t.roadWork ? ` 🛤️ Road work ${t.roadWork}.` : ''}</p>${t.outpost ? `<p>🏪 <b>${esc(E.outpostName(s))}</b>, a trading village. ${E.isMerchant(p) ? 'Merchants buy a quarter cheaper here.' : 'Merchants buy cheaper here.'}</p>` : ''}`;
     if (s.mayor === me && d > 1) {
       const picked = (v.protect || []).includes(k), skipped = (v.noProtect || []).includes(k);
       if (d > P.reach) h += `<p class="note">Out of reach: the village protects ${P.reach} rings out. A watchtower level adds one.</p>`;
@@ -707,20 +721,20 @@
       ${giftSt.item ? `<div class="hpayamt"><span>Amount</span><span class="step"><button data-giftn="-1"${giftSt.n <= 1 ? ' disabled' : ''}>−</button><span class="sv">${giftSt.n}</span><button data-giftn="1"${giftSt.n >= p.inv[giftSt.item] ? ' disabled' : ''}>+</button></span>${btn({ type: 'gift', to: o.id, item: giftSt.item, n: giftSt.n }, 'Give', { cls: 'small primary', dis: !here })}</div>` : ''}` : '<p class="note">Your bag is empty.</p>');
     return h;
   }
-  // Millbrook's market: pay with goods from your bag (it counts what it wants at more than worth), or coins once the bank is open.
+  // The trading outpost's market: pay with goods from your bag (it counts what it wants at more than worth), or coins once the bank is open.
   let outPay = null;
   function outpostHtml(s, p) {
     const coinsOn = E.coinsOn(s), merch = E.isMerchant(p);
     const goods = E.payGoods(p).sort((a, b) => (p.inv[b] * C.VALUES[b] * E.outpostWant(b)) - (p.inv[a] * C.VALUES[a] * E.outpostWant(a)));
     if (!outPay || (outPay !== 'coin' && !p.inv[outPay])) outPay = coinsOn && E.coins(p) ? 'coin' : goods[0] || null;
-    let h = `<div class="vnote good"><span class="vi">🏪</span><span class="grow"><b>${C.OUTPOST.name}</b>, a trading village out in the wilds.${merch ? ' <b>Merchant price: a quarter off.</b>' : ' Merchants buy a quarter cheaper here.'}</span></div>`;
+    let h = `<div class="vnote good"><span class="vi">🏪</span><span class="grow"><b>${esc(E.outpostName(s))}</b>, a trading village out in the wilds.${merch ? ' <b>Merchant price: a quarter off.</b>' : ' Merchants buy a quarter cheaper here.'}</span></div>`;
     h += `<div class="filters wrap">${coinsOn ? `<button class="fbtn${outPay === 'coin' ? ' on' : ''}" data-opay="coin">🪙 Coins <small>${E.coins(p)}</small></button>` : ''}${goods.map((g) => `<button class="fbtn${outPay === g ? ' on' : ''}" data-opay="${g}">${iemo(g)} ${esc(C.ITEMS[g].name)} <small>${p.inv[g]}${C.OUTPOST.wants[g] ? ' · ★' : ''}</small></button>`).join('') || '<p class="note">Nothing in your bag to pay with.</p>'}</div>`;
     h += Object.keys(C.OUTPOST.sells).map((it) => {
       const stock = Math.floor(E.outpostStock(s, it)), one = E.outpostPrice(s, it, 1, p), q1 = outPay === 'coin' ? one : outPay ? E.outpostBarter(outPay, one) : Infinity;
       const can = outPay && stock > 0 && (outPay === 'coin' ? E.coins(p) >= one : (p.inv[outPay] || 0) >= q1);
       return `<div class="mrow"><div class="grow"><span>${ilink(it)}</span><small>${stock} in stock${outPay ? ' · 1 for ' + q1 + ' ' + (outPay === 'coin' ? 'coins' : esc(C.ITEMS[outPay].name.toLowerCase())) : ''}</small></div><div class="btns">${btn({ type: 'outpostBuy', item: it, n: 1, payWith: outPay }, 'Buy 1', { cls: 'small primary', dis: !can })}${stock >= 3 ? btn({ type: 'outpostBuy', item: it, n: 3, payWith: outPay }, '×3', { dis: !outPay || !(outPay === 'coin' ? E.coins(p) >= E.outpostPrice(s, it, 3, p) : (p.inv[outPay] || 0) >= E.outpostBarter(outPay, E.outpostPrice(s, it, 3, p))) }) : ''}</div></div>`;
     }).join('');
-    h += fold('ob-wants', '★', 'What ' + C.OUTPOST.name + ' pays well for', Object.keys(C.OUTPOST.wants).length + ' goods', `<p class="note">Paying with these counts for more than their worth; anything else counts for less.</p>${Object.entries(C.OUTPOST.wants).map(([k, m]) => `<div class="tprow"><span class="grow">${ilink(k)}</span><b>×${m}</b></div>`).join('')}`);
+    h += fold('ob-wants', '★', 'What ' + E.outpostName(s) + ' pays well for', Object.keys(C.OUTPOST.wants).length + ' goods', `<p class="note">Paying with these counts for more than their worth; anything else counts for less.</p>${Object.entries(C.OUTPOST.wants).map(([k, m]) => `<div class="tprow"><span class="grow">${ilink(k)}</span><b>×${m}</b></div>`).join('')}`);
     if (coinsOn) h += fold('ob-sell', '🪙', 'Sell for coins', '', E.payGoods(p).map((g) => `<div class="tprow"><span class="grow">${ilink(g)} <small>${p.inv[g]} in bag</small></span>${btn({ type: 'outpostSell', item: g, n: 1 }, Math.floor(C.VALUES[g] * E.outpostWant(g)) + 'c')}</div>`).join(''));
     h += `<p class="note">Carry it home with care: a heavy pack in the wilds draws ambushes.</p>`;
     return h;
@@ -728,7 +742,7 @@
   function errandHtml(s, p) {
     const st = E.errand(s, p); if (st === null) return '';
     const [q, r] = E.unkey(s.outpost), dir = (() => { const [x, y] = [Math.sqrt(3) * (q + r / 2), 1.5 * r]; const a = Math.atan2(y, x) * 180 / Math.PI; return ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'][((Math.round(a / 45) % 8) + 8) % 8]; })();
-    return `<div class="goal guide"><small>Merchant's errand · ${st + 1}/2</small><b>🏪 ${st === 0 ? 'Find ' + C.OUTPOST.name : 'Share the way to ' + C.OUTPOST.name}</b><span>${st === 0 ? `A trading village lies far to the ${dir} (it is marked on your map). Get there, trade at a quarter off, and carry the goods home. The wilds are dangerous: take a ration.` : 'Share your map at the Town board so everyone can find it, and the village can build a road there.'}</span><span class="gbtm"><small class="mute">Reward: ${st === 0 ? esc(E.fmtItems(C.ERRAND.findReward)) : esc(E.fmtItems(C.ERRAND.shareReward))} · +1 renown</small>${st === 1 ? '<button class="small primary" data-vgo2="town">Town board ›</button>' : ''}</span></div>`;
+    return `<div class="goal guide"><small>Trading errand · ${st + 1}/2</small><b>🏪 ${st === 0 ? 'Find ' + E.outpostName(s) : 'Share the way to ' + E.outpostName(s)}</b><span>${st === 0 ? `A trading village lies far to the ${dir} (a gray ? marks it on your map). Get there, trade at a quarter off, and carry the goods home. The wilds are dangerous: take a ration.` : 'Share your map at the Town board so everyone can find it, and the village can build a road there.'}</span><span class="gbtm"><small class="mute">Reward: ${st === 0 ? esc(E.fmtItems(C.ERRAND.findReward)) : esc(E.fmtItems(C.ERRAND.shareReward))} · +1 renown</small>${st === 1 ? '<button class="small primary" data-vgo2="town">Town board ›</button>' : ''}</span></div>`;
   }
   // The Elder's guide for newcomers: one step at a time, with a reward.
   function guideHtml(s, p) {
@@ -2254,6 +2268,7 @@
         break;
       }
       case 'pnamebtn': { if (dispatch({ type: 'namePlace', key: t.dataset.k, name: document.getElementById('pname').value })) render(); break; }
+      case 'onamebtn': { if (dispatch({ type: 'nameOutpost', name: document.getElementById('oname').value })) render(); break; }
       case 'postgo': {
         const o = postSt; if (!o || !o.item) break;
         if (dispatch({ type: 'postOffer', kind: o.kind, item: o.item, n: o.n, priceItem: o.pi, priceN: o.pn, lots: o.lots })) { modal = null; postSt = null; renderModal(); boardView = 'mine'; render(); }
@@ -2324,6 +2339,7 @@
     if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.item) { e.preventDefault(); modal = 'item:' + e.target.dataset.item; renderModal(); }
     if (e.key === 'Enter' && e.target.id === 'jname') document.getElementById('joinbtn').click();
     if (e.key === 'Enter' && e.target.id === 'pname') document.getElementById('pnamebtn').click();
+    if (e.key === 'Enter' && e.target.id === 'oname') document.getElementById('onamebtn').click();
   });
 
   // season timeout check

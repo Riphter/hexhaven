@@ -57,7 +57,8 @@
     defence:     { name: 'Defence',     group: 'Combat' },
     health:      { name: 'Health',      group: 'Combat' },
     scouting:    { name: 'Scouting',    group: 'Other' },
-    healing:     { name: 'Healing',     group: 'Other' }
+    healing:     { name: 'Healing',     group: 'Other' },
+    trading:     { name: 'Trading',     group: 'Other' }
   };
 
   // ---------- Classes (hidden unless revealed) ----------
@@ -70,7 +71,7 @@
     healer:   { name: 'Healer',   skills: ['healing', 'herbalism'],   perk: 'Resting heals more.' },
     soldier:  { name: 'Soldier',  skills: ['attack', 'defence'],      perk: 'Counts double when defending raids.' },
     fisherman:{ name: 'Fisherman',skills: ['fishing', 'cooking'],     perk: 'Sometimes lands an extra fish.' },
-    merchant: { name: 'Merchant', skills: ['crafting', 'scouting'],   perk: '+15 carrying capacity. Pays only half the auction house tax.' },
+    merchant: { name: 'Merchant', skills: ['crafting', 'scouting', 'trading'], perk: '+15 carrying capacity. Pays only half the auction house tax.' },
     cook:     { name: 'Cook',     skills: ['cooking', 'herbalism'],   perk: 'Knows travel rations from the start (the only class that does). Sometimes cooks an extra portion.' },
     rogue:    { name: 'Rogue',    skills: ['scouting', 'strength'],   perk: 'Capable of shady things, not necessarily bad. Starts with lockpicks and is the only one who can open locked boxes. Once openly known as a rogue, can open other players\' boxes for a fee. Half as likely to be ambushed. Stealing arrives in stage 2.' }
   };
@@ -835,12 +836,16 @@
     { id: 'dirt', name: 'Dirt road', work: 6, cut: 1, era: 0, ap: 3, color: '#8b6b3e' },
     { id: 'gravel', name: 'Gravel road', work: 8, cut: 2, era: 2, ap: 3, mat: 'crushed_stone', ambush: 0.5, color: '#9a978c' },
     { id: 'paved', name: 'Paved road', work: 12, cut: 9, era: 3, ap: 3, mat: 'paving_stone', ambush: 0, color: '#d8cfb8' }];
-  // ---------- Millbrook: a small trading village far out in the wilds ----------
+  // ---------- the trading outpost: a small trading village far out in the wilds ----------
+  // name: shown until someone names it (whoever first shares it on the town map may rename it, kept in state.outpostNamed)
   // sells: [stock, price × worth] · wants: what it pays well for (× worth) · everything else counts at `other`
-  C.OUTPOST = { name: 'Millbrook', dist: 10, merchantOff: 0.25, other: 0.6, restock: 0.3, ambushCarry: 1.3,
+  C.OUTPOST = { name: 'Trading Outpost', dist: 10, merchantOff: 0.25, other: 0.6, restock: 0.3, ambushCarry: 1.3,
     sells: { iron_bar: [6, 0.9], copper_bar: [8, 0.9], salt: [15, 0.7], honeycomb: [6, 0.9], linen: [8, 0.9], spider_silk: [4, 1], gold_ore: [3, 1], wool: [10, 0.8], paving_stone: [10, 0.9] },
     wants: { leather: 1.3, wolf_pelt: 1.4, fur_cloak: 1.4, wool_cloak: 1.3, plank: 1.25, meat_pie: 1.35, fish_oil: 1.3, bread: 1.2, firewood: 1.2, salted_fish: 1.35, salted_meat: 1.35, honey_cake: 1.3 } };
   C.ERRAND = { findRenown: 1, findReward: { bread: 4 }, shareRenown: 1, shareReward: { travel_ration: 2 } };
+  // Trading skill: XP only from trading with other players or the outpost, never the village market. Level 10 reveals the outpost on the map.
+  C.TRADE_XP = { per: 0.4, min: 2, max: 18 };
+  C.TRADE_QUEST_LVL = 10;
   C.WINTER_BEASTS = { ambushSafe: 0.04, ambushMult: 1.5, lairRefill: 2, lairExtra: 1 };
 
   // ---------- Coins and the market ----------

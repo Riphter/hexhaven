@@ -28,12 +28,16 @@ until a Town builds its bank. Must work well on phones.
   Lairs refill; ruins looted once. Ambushes beyond the safe lands; winter beasts can ambush anywhere.
 - Camps (hunter tents) claim a hex: +1 gather, +10% XP, stash, safe winter sleep.
 - Town map shows only what players shared (Scouting XP + renown); hexes can be secret. Places can be named.
-- Millbrook (`C.OUTPOST`): a trading village 10 hexes out (see Economy).
+- The trading outpost (`C.OUTPOST`): a trading village 10 hexes out (see Economy). Shown as "Trading Outpost"
+  until whoever first shares it on the town map names it, like a named place.
 
 ## Characters
 - 10 classes (`C.CLASSES`): kit, two class skills starting at 5 with +25% XP, a perk, a profession.
   Class hidden until revealed (AI villagers' classes are public).
-- 17 skills, levels 1–50 by use. Perks at 20 and 40 (`C.PERKS`): pick one of two, for good.
+- 18 skills, levels 1–50 by use. Perks at 20 and 40 (`C.PERKS`): pick one of two, for good.
+  Trading only grows from trading with other players or the outpost, never the NPC market; merchants
+  start at level 10 (everyone else levels it up by trading). Level 10 reveals the trading outpost as a
+  gray "?" on the map, even unexplored (`C.TRADE_QUEST_LVL`).
 - Professions: anyone makes crude gear; better gear only by that trade. Licences (coins) add a trade.
 - Renown (`C.RENOWN`): fades 2% a season. Titles Newcomer 0 / Known 5 / Respected 15 / Honoured 30 /
   Hero 60. Vote weight 1 + 1 per 15 (max 3), Mayor +1. Needed for: Mayor candidacy 5, proposals 3,
@@ -86,8 +90,9 @@ until a Town builds its bank. Must work well on phones.
   (`C.SEASON_MARKET`). Paid in goods until coins exist. Merchants pay 20% less.
 - Face-to-face trade (same hex), trade board (offers and requests from storage), auction house (10% tax,
   merchants half).
-- Millbrook: merchants get an errand to find it and share it; its market sells rarer goods, wants
-  certain goods at 1.2–1.4× worth; merchants buy at a quarter off; heavy loads raise ambush chance.
+- The trading outpost: anyone at trading level 10 gets an errand to find it and share it (`C.ERRAND`);
+  its market sells rarer goods, wants certain goods at 1.2–1.4× worth; merchants buy at a quarter off;
+  heavy loads raise ambush chance. Without anyone at level 10, it can still be stumbled on while exploring.
 - Coins arrive with the Town's bank. Licences cost coins, ×4 each.
 
 ## Politics and crime

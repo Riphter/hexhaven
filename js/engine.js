@@ -283,6 +283,7 @@
     const skills = {};
     for (const s of Object.keys(C.SKILLS)) skills[s] = 0;
     for (const s of C.CLASSES[cls].skills) skills[s] = C.xpForLevel(C.CLASS_START_LEVEL);
+    if (cls === 'merchant') skills.trading = C.xpForLevel(C.TRADE_QUEST_LVL); // merchants start knowing the outpost's rough whereabouts
     const p = {
       id, name: String(name).trim().slice(0, 24), color: color || '#d4553a', cls, revealed: false,
       pos: '0,0', ap: C.AP_PER_SEASON, hp: 0, skills, inv: { bread: 2, ...(C.START_COINS ? { coin: C.START_COINS } : {}) }, recipes: E.starterRecipes(cls), licences: {}, mbuy: {}, msell: {}, mayorVote: null, gear: { weapon: null, armor: null, trinket: null },
@@ -1512,6 +1513,10 @@
   // ---------- face-to-face trading ----------
   // Offer: your items are set aside right away. The other player accepts while standing on the same hex.
   function countTrade(state, items) { const t = state.tradeStats || (state.tradeStats = {}); for (const k of Object.keys(items)) t[k] = (t[k] || 0) + 1; }
+  // ---------- trading skill: only grows from trading with other players or the outpost, never the village market ----------
+  const tradeWorth = (items) => Object.entries(items).reduce((s, [k, n]) => s + (C.VALUES[k] || 0) * Math.abs(n), 0);
+  function tradeXp(state, p, worth, ctx) { if (worth > 0) addXp(state, p, 'trading', clamp(Math.round(worth * C.TRADE_XP.per), C.TRADE_XP.min, C.TRADE_XP.max), ctx); }
+  function tradeXpBoth(state, p, other, worth, ctx) { tradeXp(state, p, worth, ctx); if (other) tradeXp(state, other, worth, { msg: (m) => logTo(state, other, m) }); }
   E.DEFAULT_POPULAR = ['wood', 'stone', 'bread', 'cooked_meat', 'travel_ration'];
   E.popularItems = (state, n = 5) => {
     const t = state.tradeStats || {};
@@ -1546,6 +1551,7 @@
     addItems(p.inv, t.want, -1); addItems(from.inv, t.want);
     addItems(p.inv, t.give);
     countTrade(state, { ...t.give, ...t.want });
+    tradeXpBoth(state, p, from, tradeWorth({ ...t.give, ...t.want }), ctx);
     state.trades.splice(i, 1);
     ctx.msg('Trade done with ' + from.name + '.');
     logTo(state, from, p.name + ' accepted your trade: you got ' + (Object.keys(t.want).length ? fmtItems(t.want) : 'their thanks') + '.');
@@ -1595,6 +1601,7 @@
     if (tax) { if (L.price.item === 'coin') state.treasury += tax; else giveToVillage(state, L.price.item, tax); }
     addItems(p.storage, { [L.item]: L.per * lots });
     countTrade(state, { [L.item]: lots, [L.price.item]: lots });
+    tradeXpBoth(state, p, seller, tradeWorth({ [L.item]: L.per * lots, [L.price.item]: cost }), ctx);
     ctx.msg('Bought ' + L.per * lots + ' ' + C.ITEMS[L.item].name.toLowerCase() + ' from ' + seller.name + '. It is in your storage.');
     logTo(state, seller, p.name + ' bought ' + L.per * lots + ' ' + C.ITEMS[L.item].name.toLowerCase() + ' from you for ' + cost + ' ' + C.ITEMS[L.price.item].name.toLowerCase() + (tax ? ' (' + tax + ' went to the village as tax)' : '') + '. Payment is in your storage.');
   };
@@ -2029,6 +2036,7 @@
       logTo(state, other, p.name + ' filled your request: ' + goods + ' ' + C.ITEMS[o.item].name.toLowerCase() + ' are in your storage.');
     }
     countTrade(state, { [o.item]: goods, [pi]: pay });
+    tradeXpBoth(state, p, other, tradeWorth({ [o.item]: goods, [pi]: pay }), ctx);
     if (o.lots <= 0) state.offers = state.offers.filter((x) => x !== o);
   };
 
@@ -2898,8 +2906,19 @@
     if (v.sick) for (const p of players) if (E.inVillage(p) && !p.sick && rng() < K.catch * Math.min(1, v.sick.n / 6)) { p.sick = K.playerSeasons; logTo(state, p, 'You caught the sickness going round: ' + K.playerAp + ' AP less each season until you use a remedy (poultice, tincture, draught...) or it passes.'); }
   }
 
-  // ---------- Millbrook: the trade village ----------
+  // ---------- the trading outpost ----------
   E.outpostKey = (state) => state.outpost || null;
+  // Shown until named: whoever first shares it on the town map (state.town.by[outpost]) may name it, like a named place.
+  E.outpostName = (state) => (state.outpostNamed && state.outpostNamed.name) || C.OUTPOST.name;
+  A.nameOutpost = (state, a, ctx, p) => {
+    need(state.outpost && state.town.known[state.outpost], 'The trading outpost needs to be on the town map first.');
+    need(state.town.by[state.outpost] === p.id, 'Only whoever first shared it on the town map can name it.');
+    const name = String(a.name || '').replace(/[<>"&]/g, '').replace(/\s+/g, ' ').trim();
+    need(name.length >= 2 && name.length <= 24, 'Names are 2 to 24 letters.');
+    state.outpostNamed = { name, by: p.id, season: state.season };
+    ctx.msg('You name the trading outpost "' + name + '".');
+    logAll(state, p.name + ' named the trading outpost: ' + name + '.');
+  };
   function placeOutpost(state) {
     if (state.outpost !== undefined) return;
     const rng = makeRng(state.seed + '|outpost'), D = C.OUTPOST.dist;
@@ -2920,35 +2939,36 @@
   E.outpostWant = (it) => (C.OUTPOST.wants[it] || C.OUTPOST.other);
   E.outpostBarter = (good, price) => { const u = (C.VALUES[good] || 0) * E.outpostWant(good); return u > 0 ? Math.ceil(price / u) : Infinity; };
   A.outpostBuy = (state, a, ctx, p) => {
-    need(E.atOutpost(state, p), 'You must be at ' + C.OUTPOST.name + '.');
-    const it = a.item, n = clamp(Math.floor(a.n || 1), 1, 100); need(C.OUTPOST.sells[it], C.OUTPOST.name + ' does not sell that.');
-    need(ostock(state, it) >= n, C.OUTPOST.name + ' only has ' + Math.floor(ostock(state, it)) + ' left.');
+    need(E.atOutpost(state, p), 'You must be at ' + E.outpostName(state) + '.');
+    const it = a.item, n = clamp(Math.floor(a.n || 1), 1, 100); need(C.OUTPOST.sells[it], E.outpostName(state) + ' does not sell that.');
+    need(ostock(state, it) >= n, E.outpostName(state) + ' only has ' + Math.floor(ostock(state, it)) + ' left.');
     const price = E.outpostPrice(state, it, n, p);
     if (a.payWith === 'coin') { need(E.coinsOn(state), 'No coins yet.'); need(E.coins(p) >= price, 'You need ' + price + ' coins.'); addItems(p.inv, { coin: -price }); }
     else { const g = a.payWith, q = E.outpostBarter(g, price); need(g && isFinite(q) && E.payGoods(p).includes(g), 'Pay with goods from your bag.'); need((p.inv[g] || 0) >= q, 'That costs ' + q + ' ' + C.ITEMS[g].name.toLowerCase() + ' (you have ' + (p.inv[g] || 0) + ').'); addItems(p.inv, { [g]: -q }); }
     addItems(p.inv, { [it]: n }); state.ostock[it] = ostock(state, it) - n; gbump(p, 'trade');
-    ctx.msg('Bought ' + n + ' ' + C.ITEMS[it].name.toLowerCase() + ' at ' + C.OUTPOST.name + '.' + (E.isMerchant(p) ? ' (merchant price)' : ''));
+    tradeXp(state, p, C.VALUES[it] * n, ctx);
+    ctx.msg('Bought ' + n + ' ' + C.ITEMS[it].name.toLowerCase() + ' at ' + E.outpostName(state) + '.' + (E.isMerchant(p) ? ' (merchant price)' : ''));
   };
   A.outpostSell = (state, a, ctx, p) => {
-    need(E.atOutpost(state, p), 'You must be at ' + C.OUTPOST.name + '.');
-    need(E.coinsOn(state), C.OUTPOST.name + ' barters until the bank opens: pay for its goods with yours.');
+    need(E.atOutpost(state, p), 'You must be at ' + E.outpostName(state) + '.');
+    need(E.coinsOn(state), E.outpostName(state) + ' barters until the bank opens: pay for its goods with yours.');
     const it = a.item, n = clamp(Math.floor(a.n || 1), 1, 200); need((p.inv[it] || 0) >= n && E.payGoods(p).includes(it), 'Not in your bag.');
     const coins = Math.floor(C.VALUES[it] * E.outpostWant(it) * n);
     addItems(p.inv, { [it]: -n, coin: coins }); gbump(p, 'trade');
+    tradeXp(state, p, C.VALUES[it] * n, ctx);
     ctx.msg('Sold ' + n + ' ' + C.ITEMS[it].name.toLowerCase() + ' for ' + coins + ' coins.');
   };
   function outpostSeason(state) {
     state.ostock = state.ostock || {};
     for (const [it, [base]] of Object.entries(C.OUTPOST.sells)) { const cur = ostock(state, it); state.ostock[it] = Math.round((cur + (base - cur) * C.OUTPOST.restock) * 10) / 10; }
   }
-  // the merchant's errand: find Millbrook, then put it on the town map
-  E.errand = (state, p) => (!p.ai && E.isMerchant(p) && state.outpost && (p.errand || 0) < 2 ? (p.errand || 0) : null);
+  // the trading errand: once trading reaches level 10 the outpost shows as a "?" on the map; find it, then put it on the town map
+  E.errand = (state, p) => (!p.ai && E.lvl(p, 'trading') >= C.TRADE_QUEST_LVL && state.outpost && (p.errand || 0) < 2 ? (p.errand || 0) : null);
   function errandCheck(state, p, ctx) {
-    if (!E.isMerchant(p) || !state.outpost) return;
-    if (!p.known[state.outpost]) p.known[state.outpost] = 1; // merchants know where it lies
+    if (E.lvl(p, 'trading') < C.TRADE_QUEST_LVL || !state.outpost) return;
     const st = p.errand || 0;
-    if (st === 0 && p.pos === state.outpost) { p.errand = 1; p.renown += C.ERRAND.findRenown; addItems(p.inv, C.ERRAND.findReward); logTo(state, p, 'You reached ' + C.OUTPOST.name + '! The traders here deal with merchants at a quarter off. Now share the way on the town map so others can come.'); logAll(state, p.name + ' found the way to ' + C.OUTPOST.name + ', a trading village in the wilds.'); }
-    if ((p.errand || 0) === 1 && state.town.known[state.outpost]) { p.errand = 2; p.renown += C.ERRAND.shareRenown; addItems(p.inv, C.ERRAND.shareReward); logTo(state, p, C.OUTPOST.name + ' is on the town map now. Everyone can find it, and roads can be built toward it.'); }
+    if (st === 0 && p.pos === state.outpost) { p.errand = 1; p.renown += C.ERRAND.findRenown; addItems(p.inv, C.ERRAND.findReward); logTo(state, p, 'You reached ' + E.outpostName(state) + '! Merchants deal here at a quarter off. Now share the way on the town map so others can come.'); logAll(state, p.name + ' found the way to ' + E.outpostName(state) + ', a trading village in the wilds.'); }
+    if ((p.errand || 0) === 1 && state.town.known[state.outpost]) { p.errand = 2; p.renown += C.ERRAND.shareRenown; addItems(p.inv, C.ERRAND.shareReward); logTo(state, p, E.outpostName(state) + ' is on the town map now. Everyone can find it, and roads can be built toward it.'); }
   }
 
   // ---------- roads, in tiers ----------
