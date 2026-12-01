@@ -2544,6 +2544,14 @@
   // ---------- save upgrades: keep older saves working ----------
   E.migrate = function (state) {
     if (state.outpost === undefined && state.tiles) placeOutpost(state);
+    if (!state.outpostClear && state.outpost && state.tiles[state.outpost] && state.tiles[state.outpost].t !== 'plains') {
+      // older worlds: the outpost kept whatever terrain it landed on, which could clutter its icon
+      state.outpostClear = 1;
+      const t = state.tiles[state.outpost];
+      t.t = 'plains'; t.pois = [];
+      for (const p of Object.values(state.players)) delete p.found[state.outpost];
+      delete state.town.pois[state.outpost];
+    } else if (!state.outpostClear) state.outpostClear = 1;
     if (!state.market) state.market = { listings: [] };
     if (!state.lockJobs) state.lockJobs = [];
     if (!state.trades) state.trades = [];
@@ -2930,7 +2938,7 @@
       const [dq, dr] = dirs[(start + Math.floor(k / D)) % 6], [sq, sr] = dirs[(start + Math.floor(k / D) + 2) % 6], j = k % D;
       const q = dq * D + sq * j, r = dr * D + sr * j;
       const t = ensureTile(state, q, r);
-      if (t && C.TERRAIN[t.t].passable && t.t !== 'river') { state.outpost = key(q, r); t.outpost = true; t.pois = t.pois.filter((P) => P.type !== 'lair'); return; }
+      if (t && C.TERRAIN[t.t].passable && t.t !== 'river') { state.outpost = key(q, r); t.outpost = true; t.t = 'plains'; t.pois = []; return; }
     }
     state.outpost = null;
   }
