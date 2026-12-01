@@ -472,7 +472,7 @@
       else travel = `<p>${path.steps.length} step${path.steps.length > 1 ? 's' : ''}, ${path.cost} AP${path.cost > p.ap ? ' (you will stop partway)' : ''}. ${E.isProtected(s, sel) ? 'Protected: no ambushes.' : t.tier || E.seasonDef(s).beasts ? 'Ambushes possible.' : ''}</p>` + btn({ type: 'move', to: sel }, `Travel (${Math.min(path.cost, p.ap)} AP)`, { cls: 'primary', dis: p.ap < E.moveCost(s, p, path.steps[0]) });
     }
     let place = '';
-    if (t.t !== 'village') {
+    if (t.t !== 'village' && !t.outpost) {
       const rm = E.regionMap(s), id = rm.comp[sel], b = E.placeRecord(s, rm, id), nm = E.placeName(s, rm, id, p, mapMode === 'town');
       const size = (rm.list[id] || []).filter((k) => E.knows(s, p, k)).length, kind = C.TERRAIN[t.t].name.toLowerCase();
       const form = (lbl) => `<div class="placeform"><input id="pname" maxlength="24" placeholder="Name this ${kind}" value="${nm && b.r.by === me ? esc(nm) : ''}"><button class="small" id="pnamebtn" data-k="${sel}">${lbl}</button></div>`;
